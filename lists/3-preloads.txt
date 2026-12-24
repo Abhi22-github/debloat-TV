@@ -1,0 +1,7 @@
+# Preinstalled extras. Remove any line you use.
+com.xiaomi.mimusic2
+com.google.android.play.games
+com.mitv.dream
+com.google.android.youtube.tvmusic
+# Google Assistant and voice search
+com.google.android.katniss

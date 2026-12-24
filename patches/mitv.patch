@@ -1,0 +1,2372 @@
+diff --git a/addons/sleep-timer/app/src/main/AndroidManifest.xml b/addons/sleep-timer/app/src/main/AndroidManifest.xml
+index e180826..04b5616 100644
+--- a/addons/sleep-timer/app/src/main/AndroidManifest.xml
++++ b/addons/sleep-timer/app/src/main/AndroidManifest.xml
+@@ -52,12 +52,12 @@
+             android:taskAffinity=""
+             android:exported="true"
+             android:excludeFromRecents="true"
+-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
++            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+         <!-- The timer picker: the app's own tile and, on the cleanyourtv launcher, its module card. -->
+         <activity
+             android:name=".TimerActivity"
+             android:exported="true"
+-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
++            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+diff --git a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/ScheduleActivity.java b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/ScheduleActivity.java
+index dfa8c0a..be9125d 100644
+--- a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/ScheduleActivity.java
++++ b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/ScheduleActivity.java
+@@ -40,18 +40,18 @@ public class ScheduleActivity extends Activity {
+     }
+     private int focusIndex;
+     private void render() {
+-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0b1420);
++        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xFF0A0D13);
+         int pad=Ui.dp(this,28);root.setPadding(pad,pad,pad,pad);
+         TextView title=Ui.text(this,30,Color.WHITE);title.setText(R.string.sched_0);root.addView(title);
+         TextView hint=Ui.text(this,15,0xff9eb4c8);hint.setText(R.string.remote_page_hint);hint.setPadding(0,Ui.dp(this,6),0,Ui.dp(this,12));root.addView(hint);
+         TextView toggle=Ui.row(root,880);toggle.setText(enabled?R.string.sched_2:R.string.sched_3);
+-        toggle.setTextColor(enabled?0xff8cf0d3:0xffffc878);toggle.setOnClickListener(v->{enabled=!enabled;focusIndex=0;render();});
++        toggle.setOnClickListener(v->{enabled=!enabled;focusIndex=0;render();});
+         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);
+         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+         list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);scroll.addView(list);
+         section(R.string.remote_events);
+         for(ScheduleRules.Rule r:rules) {
+-            TextView row=button(label(r),()->edit(r));row.setTextColor(r.wake?0xff8cf0d3:0xffbcb5ff);
++            TextView row=button(label(r),()->edit(r));
+         }
+         button(getString(R.string.sched_4),()->edit(null));
+         section(R.string.remote_exclusions);
+@@ -61,7 +61,7 @@ public class ScheduleActivity extends Activity {
+             }).show();
+         });
+         button(getString(R.string.sched_9),()->dateRange(null));
+-        TextView save=Ui.row(root,880);save.setText(R.string.sched_10);save.setGravity(android.view.Gravity.CENTER);save.setTextColor(0xff8cf0d3);
++        TextView save=Ui.row(root,880);save.setText(R.string.sched_10);save.setGravity(android.view.Gravity.CENTER);
+         save.setOnClickListener(v->{Schedule.save(this,enabled,rules,pauses);finish();});
+         setContentView(root);
+         if(focusIndex<=0||focusIndex>list.getChildCount()||!list.getChildAt(focusIndex-1).requestFocus())toggle.requestFocus();
+diff --git a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/TimerActivity.java b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/TimerActivity.java
+index 88a443f..bafb733 100644
+--- a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/TimerActivity.java
++++ b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/TimerActivity.java
+@@ -19,7 +19,7 @@ public class TimerActivity extends Activity {
+         LinearLayout root = new LinearLayout(this);
+         root.setOrientation(LinearLayout.VERTICAL);
+         root.setGravity(Gravity.CENTER_HORIZONTAL);
+-        root.setBackgroundColor(0xFF0B0D12);
++        root.setBackgroundColor(0xEB05070C);
+         int pad = Ui.dp(this, 48);
+         root.setPadding(pad, pad, pad, pad);
+ 
+@@ -30,7 +30,7 @@ public class TimerActivity extends Activity {
+         hint.setText(R.string.hint);
+         hint.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+         root.addView(hint);
+-        state = Ui.text(this, 18, 0xFFB9B2FF);
++        state = Ui.text(this, 18, 0xFFFFFFFF);
+         state.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 16));
+         root.addView(state);
+ 
+diff --git a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/Ui.java b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/Ui.java
+index bf1810f..f8314e3 100644
+--- a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/Ui.java
++++ b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/Ui.java
+@@ -1,6 +1,7 @@
+ package io.github.luyzfernando08.sleeptimer;
+ 
+ import android.content.Context;
++import android.content.res.ColorStateList;
+ import android.graphics.Color;
+ import android.graphics.drawable.GradientDrawable;
+ import android.graphics.drawable.StateListDrawable;
+@@ -17,19 +18,25 @@ final class Ui {
+         TextView view = new TextView(ctx);
+         view.setTextColor(color);
+         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
++        view.setTypeface(ctx.getResources().getFont(sp >= 30 ? R.font.outfit_light : R.font.outfit_regular));
+         return view;
+     }
+ 
+     static TextView row(LinearLayout parent, int widthDp) {
+         Context ctx = parent.getContext();
+         TextView row = text(ctx, 20, Color.WHITE);
++        // White with dark text when focused, light glass otherwise, as on the launcher's Home.
++        row.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
++                new int[]{0xFF111111, Color.WHITE}));
+         row.setGravity(Gravity.CENTER_VERTICAL);
+         row.setPadding(dp(ctx, 24), dp(ctx, 14), dp(ctx, 24), dp(ctx, 14));
+         row.setFocusable(true);
+         row.setClickable(true);
+         StateListDrawable bg = new StateListDrawable();
+-        bg.addState(new int[]{android.R.attr.state_focused}, pill(ctx, 0x40FFFFFF));
+-        bg.addState(new int[]{}, pill(ctx, 0x14FFFFFF));
++        bg.addState(new int[]{android.R.attr.state_focused}, pill(ctx, 0xF5FFFFFF));
++        GradientDrawable glass = pill(ctx, 0x21FFFFFF);
++        glass.setStroke(dp(ctx, 1), 0x2EFFFFFF);
++        bg.addState(new int[]{}, glass);
+         row.setBackground(bg);
+         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(ctx, widthDp),
+                 LinearLayout.LayoutParams.WRAP_CONTENT);
+diff --git a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/WarningActivity.java b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/WarningActivity.java
+index 5015dea..51b7f2b 100644
+--- a/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/WarningActivity.java
++++ b/addons/sleep-timer/app/src/main/java/io/github/luyzfernando08/sleeptimer/WarningActivity.java
+@@ -44,14 +44,14 @@ public class WarningActivity extends Activity {
+         LinearLayout box = new LinearLayout(this);
+         box.setOrientation(LinearLayout.VERTICAL);
+         box.setGravity(Gravity.CENTER_HORIZONTAL);
+-        box.setBackground(Ui.pill(this, 0xF2161826));
++        box.setBackground(Ui.pill(this, 0xF21C1C1F));
+         int pad = Ui.dp(this, 36);
+         box.setPadding(pad, pad, pad, pad);
+ 
+         TextView title = Ui.text(this, 30, Color.WHITE);
+         title.setText(R.string.warning_title);
+         box.addView(title);
+-        seconds = Ui.text(this, 22, 0xFFB9B2FF);
++        seconds = Ui.text(this, 22, 0xCCFFFFFF);
+         seconds.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
+         box.addView(seconds);
+         TextView more = Ui.row(box, 420);
+diff --git a/addons/sleep-timer/app/src/main/res/font/outfit.ttf b/addons/sleep-timer/app/src/main/res/font/outfit.ttf
+new file mode 100644
+index 0000000000000000000000000000000000000000..99219929c55fcd4185f473ce9842ea0c46674716
+GIT binary patch
+literal 86320
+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
+ITU)5~-|iFGX#fBK
+
+literal 0
+HcmV?d00001
+
+diff --git a/addons/sleep-timer/app/src/main/res/font/outfit_light.xml b/addons/sleep-timer/app/src/main/res/font/outfit_light.xml
+new file mode 100644
+index 0000000..3633865
+--- /dev/null
++++ b/addons/sleep-timer/app/src/main/res/font/outfit_light.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Outfit at weight 300, built once per process. android:fontVariationSettings on each TextView rebuilt
++     the variable font for every view (about 10 ms each on a TV CPU). Android 8 ignores the weight here, as
++     it did on the views, and draws the default instance. -->
++<font-family xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
++    <font
++        android:font="@font/outfit"
++        android:fontStyle="normal"
++        android:fontWeight="300"
++        android:fontVariationSettings="'wght' 300"
++        tools:targetApi="28" />
++</font-family>
+diff --git a/addons/sleep-timer/app/src/main/res/font/outfit_regular.xml b/addons/sleep-timer/app/src/main/res/font/outfit_regular.xml
+new file mode 100644
+index 0000000..1550b02
+--- /dev/null
++++ b/addons/sleep-timer/app/src/main/res/font/outfit_regular.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Outfit at weight 400, built once per process. android:fontVariationSettings on each TextView rebuilt
++     the variable font for every view (about 10 ms each on a TV CPU). Android 8 ignores the weight here, as
++     it did on the views, and draws the default instance. -->
++<font-family xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
++    <font
++        android:font="@font/outfit"
++        android:fontStyle="normal"
++        android:fontWeight="400"
++        android:fontVariationSettings="'wght' 400"
++        tools:targetApi="28" />
++</font-family>
+diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
+index 0e7f1e2..475e103 100644
+--- a/launcher/app/src/main/AndroidManifest.xml
++++ b/launcher/app/src/main/AndroidManifest.xml
+@@ -18,6 +18,13 @@
+          list (ServiceRepair). Granted with pm grant by build-and-install when a helper is enabled. -->
+     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+         tools:ignore="ProtectedPermissions" />
++    <!-- The RAM menu: other apps' memory and names. DUMP and PACKAGE_USAGE_STATS are
++         granted with pm grant by build-and-install. -->
++    <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
++    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
++    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
++    <!-- Uninstall in the Storage page; the system asks before removing anything. -->
++    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+     <!-- Only so Hisense's Launch Management can list the launcher (BootListing below); nothing runs at boot. -->
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
+@@ -115,6 +122,11 @@
+             </intent-filter>
+         </activity>
+ 
++        <activity
++            android:name=".StorageActivity"
++            android:exported="false"
++            android:excludeFromRecents="true"
++            android:screenOrientation="landscape" />
+         <activity
+             android:name=".LauncherSettingsActivity"
+             android:exported="false"
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
+index 60ea401..f9b1e79 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
+@@ -7,9 +7,12 @@ import android.content.Intent;
+ import android.content.SharedPreferences;
+ import android.content.pm.PackageManager;
+ import android.content.pm.ResolveInfo;
++import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
+ import android.os.Bundle;
+ import android.provider.Settings;
+ import android.view.View;
++import android.widget.ImageView;
+ import android.widget.TextView;
+ import android.widget.LinearLayout;
+ import android.widget.Toast;
+@@ -50,6 +53,7 @@ public final class LauncherSettingsActivity extends Activity {
+     protected void onCreate(Bundle state) {
+         super.onCreate(state);
+         setContentView(R.layout.activity_launcher_settings);
++        PageBackdrop.apply(this, getWindow());
+         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+         Config config = Config.load(this);
+         View reorderChoice = findViewById(R.id.reorderChoice);
+@@ -190,33 +194,110 @@ public final class LauncherSettingsActivity extends Activity {
+         // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
+         File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
+         if (single != null && single.isFile()) images.add(0, single);
+-        String[] labels = new String[images.size() + 1];
+-        for (int i = 0; i < images.size(); i++) labels[i] = images.get(i).getName();
+-        labels[images.size()] = getString(R.string.wallpaper_none);
+         String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
+-        int checked = "none".equals(current) ? images.size()
+-                : indexOf(images, current);
+-        new AlertDialog.Builder(this)
+-                .setTitle(R.string.wallpaper_label)
+-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+-                    dialog.dismiss();
+-                    if (which == images.size()) {
+-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
+-                    } else {
+-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
+-                                images.get(which).getName()).apply();
+-                    }
+-                    changed();
+-                    Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+-                    refresh();
+-                })
+-                .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
+-                    choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
+-                    changed();
+-                    refresh();
+-                })
+-                .setNegativeButton(android.R.string.cancel, null)
+-                .show();
++        float d = getResources().getDisplayMetrics().density;
++        int side = (int) (48 * d), gap = (int) (8 * d);
++        int tile = (getResources().getDisplayMetrics().widthPixels - 2 * side) / WALLPAPER_COLUMNS - 2 * gap;
++
++        android.app.Dialog dialog = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
++        LinearLayout page = new LinearLayout(this);
++        page.setOrientation(LinearLayout.VERTICAL);
++        page.setPadding(side, (int) (28 * d), side, (int) (28 * d));
++        TextView title = new TextView(this);
++        title.setText(R.string.wallpaper_label);
++        title.setTextColor(0xFFFFFFFF);
++        title.setTextSize(30);
++        title.setTypeface(UiFont.get(this, R.string.font_light));
++        title.setPadding(gap, 0, 0, gap);
++        page.addView(title);
++
++        // Theme default first, then every picture, then None.
++        List<File> pictures = new ArrayList<>();
++        List<ImageView> previews = new ArrayList<>();
++        LinearLayout row = null;
++        View focus = null;
++        int count = images.size() + 2;
++        for (int i = 0; i < count; i++) {
++            if (i % WALLPAPER_COLUMNS == 0) {
++                row = new LinearLayout(this);
++                page.addView(row);
++            }
++            File picture = i == 0 ? (images.isEmpty() ? null : images.get(0)) : i <= images.size() ? images.get(i - 1) : null;
++            String choice = i == 0 ? null : picture == null ? "none" : picture.getName();
++            LinearLayout cell = new LinearLayout(this);
++            cell.setOrientation(LinearLayout.VERTICAL);
++            cell.setPadding(gap / 2, gap / 2, gap / 2, gap / 2);
++            cell.setBackgroundResource(R.drawable.settings_choice_bg);
++            cell.setFocusable(true);
++            cell.setClickable(true);
++            ImageView preview = new ImageView(this);
++            preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
++            preview.setBackgroundColor(0xFF05070C);
++            cell.addView(preview, new LinearLayout.LayoutParams(tile - gap, (tile - gap) * 9 / 16));
++            TextView name = new TextView(this);
++            name.setText(i == 0 ? getString(R.string.wallpaper_theme_default)
++                    : picture == null ? getString(R.string.wallpaper_none) : wallpaperName(picture.getName()));
++            name.setTextColor(getColorStateList(R.color.row_text));
++            name.setDuplicateParentStateEnabled(true);
++            name.setTypeface(UiFont.get(this, R.string.font_medium));
++            name.setTextSize(13);
++            name.setSingleLine(true);
++            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
++            name.setPadding(gap / 2, gap / 2, gap / 2, 0);
++            cell.addView(name, new LinearLayout.LayoutParams(tile - gap, LinearLayout.LayoutParams.WRAP_CONTENT));
++            boolean chosen = java.util.Objects.equals(choice, current);
++            cell.setSelected(chosen);
++            if (chosen || focus == null) focus = cell;
++            cell.setOnClickListener(v -> {
++                dialog.dismiss();
++                if (choice == null) choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
++                else choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, choice).apply();
++                changed();
++                PageBackdrop.apply(this, getWindow());
++                Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
++                refresh();
++            });
++            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(tile, LinearLayout.LayoutParams.WRAP_CONTENT);
++            lp.setMargins(gap, gap, gap, gap);
++            row.addView(cell, lp);
++            if (picture != null) {
++                pictures.add(picture);
++                previews.add(preview);
++            }
++        }
++        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
++        scroll.addView(page);
++        dialog.setContentView(scroll);
++        PageBackdrop.apply(this, dialog.getWindow());
++        dialog.show();
++        focus.requestFocus();
++        new Thread(() -> {
++            for (int i = 0; i < pictures.size() && dialog.isShowing(); i++) {
++                Bitmap small = wallpaperPreview(pictures.get(i), tile);
++                ImageView into = previews.get(i);
++                if (small != null) runOnUiThread(() -> into.setImageBitmap(small));
++            }
++        }, "wallpaper-previews").start();
++    }
++
++    private static final int WALLPAPER_COLUMNS = 4;
++
++    /** "01-alps-switzerland.jpg" reads "Alps switzerland". */
++    private static String wallpaperName(String file) {
++        String name = file.replaceFirst("\\.[^.]+$", "").replaceFirst("^\\d+[-_]+(?=.)", "").replaceAll("[-_]+", " ").trim();
++        return name.isEmpty() ? file : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + name.substring(1);
++    }
++
++    /** Decoded about as large as the tile, never the full picture: the TV has 1 GB of RAM. */
++    private static Bitmap wallpaperPreview(File file, int width) {
++        BitmapFactory.Options o = new BitmapFactory.Options();
++        o.inJustDecodeBounds = true;
++        BitmapFactory.decodeFile(file.getPath(), o);
++        if (o.outWidth <= 0 || o.outHeight <= 0) return null;
++        o.inSampleSize = WallpaperSize.sampleSize(o.outWidth, o.outHeight, width, width * 9 / 16);
++        o.inJustDecodeBounds = false;
++        o.inPreferredConfig = Bitmap.Config.RGB_565;
++        return BitmapFactory.decodeFile(file.getPath(), o);
+     }
+ 
+     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+index 6737016..e6da4b4 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+@@ -936,13 +936,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                 return true;
+             }
+-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
++            int firstButton = R.id.ramUsage;
+             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
+             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
+             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
+             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
+         };
+         btnInputs.setOnKeyListener(pillKeys);
++        findViewById(R.id.ramUsage).setOnKeyListener(pillKeys);
++        findViewById(R.id.ramUsage).setOnClickListener(v -> showRamMenu());
+         btnWifi.setOnKeyListener(pillKeys);
+         btnVpn.setOnKeyListener(pillKeys);
+         btnSettings.setOnKeyListener(pillKeys);
+@@ -1174,6 +1176,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             pillsShown = true;
+         }
+         if (showStats) startStats();
++        handler.removeCallbacks(ramTick);
++        ramTick.run();
+         if (gameDay != null) gameDay.start();
+         sky.update();
+         wallpaperPlayer.start();
+@@ -1360,6 +1364,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         handler.removeCallbacks(openWhenOnline);
+         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
+         stopStats();
++        handler.removeCallbacks(ramTick);
+         if (gameDay != null) gameDay.stop();
+         handler.removeCallbacks(turnTick);
+         if (lamp != null) lamp.stop();
+@@ -2336,6 +2341,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         }
+     }
+ 
++    /** RAM in use beside the Inputs button, refreshed only while Home is resumed. */
++    private final Runnable ramTick = new Runnable() {
++        @Override
++        public void run() {
++            long[] mem = memUsedOfTotalMb();
++            TextView ram = findViewById(R.id.ramUsage);
++            if (mem != null) ram.setText("RAM " + Math.round(mem[0] * 100f / mem[1]) + "%");
++            handler.postDelayed(this, STATS_MS);
++        }
++    };
++
+     private void startStats() {
+         if (statsThread != null) return;
+         stats.setVisibility(View.VISIBLE);
+@@ -3805,6 +3821,116 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         return row;
+     }
+ 
++    // ---- RAM menu -----------------------------------------------------------------------------------
++
++    private static final int RAM_ROWS = 7;
++
++    /**
++     * Total RAM and what each app uses; an app's row opens its page in Settings, which has Force stop. No "clear all":
++     * this firmware (Android 11, November 2025 patches) ignores an app that closes other apps' processes.
++     */
++    private void showRamMenu() {
++        View anchor = findViewById(R.id.ramUsage);
++        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
++        LinearLayout rows = panel.findViewById(R.id.rows);
++        PopupWindow popup = glassPopup(panel, (int) (248 * density));
++        addRamRow(rows, getString(R.string.ram), "\u2026");
++        loadRamRows(popup, rows);
++        dropIn(popup, panel, anchor, Gravity.START);
++    }
++
++    private View addRamRow(LinearLayout rows, String name, String value) {
++        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
++        row.setFocusable(false);
++        row.setClickable(false);
++        row.getLayoutParams().height = (int) (34 * density);
++        row.findViewById(R.id.icon).setVisibility(View.GONE);
++        row.findViewById(R.id.dot).setVisibility(View.GONE);
++        ((TextView) row.findViewById(R.id.title)).setText(name);
++        ((TextView) row.findViewById(R.id.status)).setText(value);
++        rows.addView(row);
++        return row;
++    }
++
++    /** Reads off the main thread, then replaces the placeholder row. */
++    private void loadRamRows(PopupWindow popup, LinearLayout rows) {
++        new Thread(() -> {
++            long[] mem = memUsedOfTotalMb();
++            List<RamUsage.Entry> entries = readRamEntries();
++            List<String[]> lines = new ArrayList<>();
++            for (RamUsage.Entry e : entries) {
++                if (lines.size() == RAM_ROWS) break;
++                lines.add(new String[]{ramLabel(e), Math.round(e.mb) + " MB", ramPackage(e)});
++            }
++            handler.post(() -> {
++                if (openPopup != popup) return;
++                rows.removeAllViews();
++                if (mem != null) addRamRow(rows, getString(R.string.ram), getString(R.string.ram_used, mem[0], mem[1]));
++                if (lines.isEmpty()) addRamRow(rows, getString(R.string.ram_no_access), "");
++                else addRamRow(rows, getString(R.string.ram_hint), "").setAlpha(0.6f);
++                addSeparator(rows);
++                View first = null;
++                for (String[] line : lines) {
++                    View row = addRamRow(rows, line[0], line[1]);
++                    // Not the launcher itself: a force stop switches the remote's key helper off. Nor Play services,
++                    // whose app page has the Clear data that blanks the screen (StorageActivity.PLAY_SERVICES).
++                    Intent info = line[2] == null || line[2].equals(getPackageName())
++                            || line[2].equals(StorageActivity.PLAY_SERVICES) ? null
++                            : SystemSettings.appInfo(this, line[2]);
++                    if (info == null) continue;
++                    row.setFocusable(true);
++                    row.setOnClickListener(v -> {
++                        popup.dismiss();
++                        open(info);
++                    });
++                    if (first == null) first = row;
++                }
++                if (first != null) first.requestFocus();
++            });
++        }, "ram-menu").start();
++    }
++
++    /** Largest first; empty when the launcher was not granted DUMP and PACKAGE_USAGE_STATS. */
++    private static List<RamUsage.Entry> readRamEntries() {
++        List<String> out = new ArrayList<>();
++        Process dump = null;
++        try {
++            dump = new ProcessBuilder("/system/bin/dumpsys", "activity", "processes").redirectErrorStream(true).start();
++            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(dump.getInputStream()))) {
++                for (String line; (line = r.readLine()) != null;) out.add(line);
++            }
++        } catch (IOException ignored) {
++            // No figures: the menu says so.
++        } finally {
++            if (dump != null) dump.destroy();
++        }
++        List<RamUsage.Entry> entries = new ArrayList<>(RamUsage.parse(out).values());
++        Collections.sort(entries, (a, b) -> Double.compare(b.mb, a.mb));
++        return entries;
++    }
++
++    /** The app behind an entry, or null for Android's own users and isolated processes. */
++    private String ramPackage(RamUsage.Entry e) {
++        if (e.uid < android.os.Process.FIRST_APPLICATION_UID) return null;
++        String[] packages = getPackageManager().getPackagesForUid(e.uid);
++        if (packages == null || packages.length == 0) return null;
++        String name = e.process.split(":")[0];
++        return Arrays.asList(packages).contains(name) ? name : packages[0];
++    }
++
++    private String ramLabel(RamUsage.Entry e) {
++        if (e.uid < android.os.Process.FIRST_APPLICATION_UID) {
++            return e.uid == android.os.Process.SYSTEM_UID ? getString(R.string.ram_system) : e.process;
++        }
++        String name = ramPackage(e);
++        if (name == null) return e.process.contains("webview") ? "WebView" : e.process.split(":")[0];
++        try {
++            return getPackageManager().getApplicationInfo(name, 0).loadLabel(getPackageManager()).toString();
++        } catch (android.content.pm.PackageManager.NameNotFoundException gone) {
++            return name;
++        }
++    }
++
+     // ---- launcher settings and module cards -------------------------------------------------------
+ 
+     /** top_menu: the gear's dropdown, standing in for the Inputs, Wi-Fi and Settings pills. */
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/PageBackdrop.java b/launcher/app/src/main/java/com/gathin/tvhome/PageBackdrop.java
+new file mode 100644
+index 0000000..8f86f98
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/PageBackdrop.java
+@@ -0,0 +1,70 @@
++package com.gathin.tvhome;
++
++import android.app.Activity;
++import android.content.Context;
++import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
++import android.graphics.drawable.BitmapDrawable;
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.LayerDrawable;
++import android.util.DisplayMetrics;
++import android.view.Gravity;
++import android.view.Window;
++
++import java.io.File;
++
++/** Home's current wallpaper, dimmed, behind the launcher's own pages, so they look like part of Home. */
++final class PageBackdrop {
++    private PageBackdrop() {}
++
++    private static final int SHADE = 0x99000000;
++
++    static void apply(Activity activity, Window window) {
++        Config config = Config.load(activity);
++        String shown = activity.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE).getString("image", "");
++        File current = WallpaperRotation.find(config.wallpapers, shown);
++        File file = current != null ? current : config.wallpapers.isEmpty() ? null : config.wallpapers.get(0);
++        if (file == null) {
++            window.setBackgroundDrawable(new ColorDrawable(0xFF05070C));
++            return;
++        }
++        DisplayMetrics dm = activity.getResources().getDisplayMetrics();
++        int w = dm.widthPixels, h = dm.heightPixels;
++        new Thread(() -> {
++            Bitmap picture = decode(file, w, h);
++            if (picture == null) return;
++            activity.runOnUiThread(() -> {
++                if (activity.isDestroyed()) return;
++                BitmapDrawable drawable = new BitmapDrawable(activity.getResources(), picture);
++                // Already scaled to cover the screen: centred, the overhang is cropped as on Home.
++                boolean covers = picture.getWidth() >= w && picture.getHeight() >= h;
++                drawable.setGravity(covers ? Gravity.CENTER : Gravity.FILL);
++                drawable.setTargetDensity(picture.getDensity());
++                window.setBackgroundDrawable(new LayerDrawable(new Drawable[]{drawable, new ColorDrawable(SHADE)}));
++            });
++        }, "page-backdrop").start();
++    }
++
++    private static Bitmap decode(File file, int w, int h) {
++        try {
++            BitmapFactory.Options o = new BitmapFactory.Options();
++            o.inJustDecodeBounds = true;
++            BitmapFactory.decodeFile(file.getPath(), o);
++            if (o.outWidth <= 0 || o.outHeight <= 0) return null;
++            int sample = WallpaperSize.sampleSize(o.outWidth, o.outHeight, w, h);
++            int width = o.outWidth / sample, height = o.outHeight / sample;
++            if (!WallpaperSize.accepted(width, height)) return null;
++            o.inJustDecodeBounds = false;
++            o.inSampleSize = sample;
++            o.inPreferredConfig = Bitmap.Config.RGB_565;
++            Bitmap picture = BitmapFactory.decodeFile(file.getPath(), o);
++            if (picture == null) return null;
++            float scale = Math.max((float) w / picture.getWidth(), (float) h / picture.getHeight());
++            return Bitmap.createScaledBitmap(picture, (int) Math.ceil(picture.getWidth() * scale),
++                    (int) Math.ceil(picture.getHeight() * scale), true);
++        } catch (RuntimeException | OutOfMemoryError failure) {
++            return null;
++        }
++    }
++}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
+index 4d65ff2..9ecd71d 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
+@@ -45,6 +45,15 @@ public final class QuickSettingsActivity extends Activity {
+         addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
+         addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
+                 SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
++        // The Sleep Timer add-on (addons/sleep-timer), when it is installed.
++        Intent timer = new Intent().setClassName("io.github.luyzfernando08.sleeptimer",
++                "io.github.luyzfernando08.sleeptimer.TimerActivity");
++        if (timer.resolveActivity(getPackageManager()) != null) {
++            addRow(rows, R.drawable.ic_timer, R.string.quick_sleep_timer, 0, timer);
++        }
++        addRow(rows, R.drawable.ic_storage, R.string.storage_title, 0, new Intent(this, StorageActivity.class));
++        addRow(rows, R.drawable.ic_apps, R.string.storage_uninstall_apps, 0,
++                new Intent(this, StorageActivity.class).putExtra(StorageActivity.EXTRA_UNINSTALL, true));
+         // Through Home, so it rebuilds with the new choices when Launcher settings closes.
+         addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
+                 new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/RamUsage.java b/launcher/app/src/main/java/com/gathin/tvhome/RamUsage.java
+new file mode 100644
+index 0000000..5db5e51
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/RamUsage.java
+@@ -0,0 +1,59 @@
++package com.gathin.tvhome;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/** Memory per process from "dumpsys activity processes" (Android's own last measurement of each process). */
++final class RamUsage {
++    private RamUsage() {}
++
++    private static final Pattern PROCESS =
++            Pattern.compile("^\\s+\\*[A-Z]+\\* UID (\\d+) ProcessRecord\\{\\S+ \\d+:([^/\\s]+)/.*");
++    private static final Pattern PSS = Pattern.compile("^\\s+lastPss=([0-9.]+)(KB|MB|GB)?\\s.*");
++
++    /** One app or system user: its Linux user id, the name of its largest process, and MB in use. */
++    static final class Entry {
++        final int uid;
++        String process;
++        double mb;
++        private double largest = -1;
++
++        Entry(int uid) {
++            this.uid = uid;
++        }
++    }
++
++    /** Sums the processes of each user id. */
++    static Map<Integer, Entry> parse(Iterable<String> lines) {
++        Map<Integer, Entry> byUid = new HashMap<>();
++        int uid = -1;
++        String process = null;
++        for (String line : lines) {
++            Matcher p = PROCESS.matcher(line);
++            if (p.matches()) {
++                uid = Integer.parseInt(p.group(1));
++                process = p.group(2);
++                continue;
++            }
++            if (process == null) continue;
++            Matcher m = PSS.matcher(line);
++            if (!m.matches()) continue;
++            double mb = Double.parseDouble(m.group(1));
++            String unit = m.group(2);
++            if (unit == null) mb /= 1024 * 1024;
++            else if (unit.equals("KB")) mb /= 1024;
++            else if (unit.equals("GB")) mb *= 1024;
++            Entry e = byUid.get(uid);
++            if (e == null) byUid.put(uid, e = new Entry(uid));
++            e.mb += mb;
++            if (mb > e.largest) {
++                e.largest = mb;
++                e.process = process;
++            }
++            process = null;   // one figure per process
++        }
++        return byUid;
++    }
++}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/StorageActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/StorageActivity.java
+new file mode 100644
+index 0000000..6916c07
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/StorageActivity.java
+@@ -0,0 +1,392 @@
++package com.gathin.tvhome;
++
++import android.app.Activity;
++import android.app.Dialog;
++import android.app.usage.StorageStats;
++import android.app.usage.StorageStatsManager;
++import android.content.ActivityNotFoundException;
++import android.content.Intent;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.graphics.Bitmap;
++import android.graphics.Canvas;
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.GradientDrawable;
++import android.net.Uri;
++import android.os.Bundle;
++import android.os.Environment;
++import android.os.Process;
++import android.os.StatFs;
++import android.os.storage.StorageManager;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.ScrollView;
++import android.widget.TextView;
++import android.widget.Toast;
++
++import java.io.IOException;
++import java.text.DateFormat;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Date;
++import java.util.List;
++import java.util.Locale;
++
++/**
++ * What fills the TV's storage, app by app, largest first. An app's row offers Uninstall (the system's own screen,
++ * which asks first) and its page in Settings, which has Clear cache and Clear data. Sizes need the usage access
++ * that build-and-install grants.
++ */
++public final class StorageActivity extends Activity {
++    /** Only apps that can be uninstalled, and OK goes straight to the system's uninstall screen. */
++    static final String EXTRA_UNINSTALL = "com.gathin.tvhome.extra.UNINSTALL";
++    /** Its Clear data opens a page this TV's version lacks, which crashes over and over on a blank screen. */
++    static final String PLAY_SERVICES = "com.google.android.gms";
++    private static final long MB = 1024 * 1024;
++
++    /** Apps, their data, cache, everything else; the ring's colours in the same order. */
++    private static final int[] COLORS = {0xFFFFFFFF, 0xFF8FC1E8, 0xFFF0B76B, 0xFF7E90A5};
++    private static final int[] KINDS = {R.string.storage_kind_apps, R.string.storage_kind_data,
++            R.string.storage_kind_cache, R.string.storage_kind_other};
++    private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
++
++    private static final class Item {
++        String pkg;
++        String label;
++        Bitmap icon;
++        long app, data, cache, installed;
++        boolean removable, disabled;
++
++        long total() {
++            return app + data;   // Android counts the cache inside the data
++        }
++    }
++
++    /** Everything one refresh reads. */
++    private static final class Usage {
++        final List<Item> items = new ArrayList<>();
++        final long[] kinds = new long[4];
++        long total, free;
++    }
++
++    private float d;
++    private LinearLayout rows;
++    private StorageRing ring;
++    private TextView freeText, freeLabel, listTitle;
++    private final TextView[] kindSizes = new TextView[4];
++    private String lastPkg;
++    private int lastIndex;
++    private int loads;
++    private boolean uninstall;
++
++    @Override
++    protected void attachBaseContext(android.content.Context base) {
++        super.attachBaseContext(LauncherLocale.wrap(base));   // locale
++    }
++
++    @Override
++    protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        d = getResources().getDisplayMetrics().density;
++        uninstall = getIntent().getBooleanExtra(EXTRA_UNINSTALL, false);
++
++        LinearLayout page = new LinearLayout(this);
++        PageBackdrop.apply(this, getWindow());
++        page.setPadding(dp(48), 0, dp(44), 0);
++
++        // Left: the title, the ring with the free space inside it, and what its colours mean.
++        LinearLayout left = column();
++        left.setPadding(0, dp(36), 0, dp(24));
++        left.addView(text(getString(uninstall ? R.string.storage_uninstall_apps : R.string.storage_title),
++                30, R.string.font_light, 0xFFFFFFFF));
++        LinearLayout card = column();
++        card.setBackgroundResource(R.drawable.glass_card);
++        card.setPadding(dp(24), 0, dp(24), dp(16));
++        LinearLayout.LayoutParams cardSize = new LinearLayout.LayoutParams(WRAP, WRAP);
++        cardSize.topMargin = dp(16);
++        left.addView(card, cardSize);
++        FrameLayout chart = new FrameLayout(this);
++        ring = new StorageRing(this);
++        chart.addView(ring, new FrameLayout.LayoutParams(MATCH, MATCH));
++        LinearLayout middle = column();
++        middle.setGravity(Gravity.CENTER);
++        freeText = text("", 32, R.string.font_light, 0xFFFFFFFF);
++        freeLabel = text(getString(R.string.storage_loading), 13, R.string.font_regular, 0x99FFFFFF);
++        middle.addView(freeText);
++        middle.addView(freeLabel);
++        chart.addView(middle, new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER));
++        LinearLayout.LayoutParams chartSize = new LinearLayout.LayoutParams(dp(190), dp(190));
++        chartSize.topMargin = dp(24);
++        chartSize.bottomMargin = dp(20);
++        card.addView(chart, chartSize);
++        for (int i = 0; i < KINDS.length; i++) {
++            LinearLayout line = new LinearLayout(this);
++            line.setGravity(Gravity.CENTER_VERTICAL);
++            View dot = new View(this);
++            GradientDrawable round = new GradientDrawable();
++            round.setShape(GradientDrawable.OVAL);
++            round.setColor(COLORS[i]);
++            dot.setBackground(round);
++            line.addView(dot, new LinearLayout.LayoutParams(dp(10), dp(10)));
++            TextView kind = text(getString(KINDS[i]), 14, R.string.font_regular, 0xCCFFFFFF);
++            kind.setPadding(dp(10), 0, 0, 0);
++            line.addView(kind, new LinearLayout.LayoutParams(0, WRAP, 1));
++            kindSizes[i] = text("", 14, R.string.font_medium, 0xFFFFFFFF);
++            line.addView(kindSizes[i]);
++            card.addView(line, new LinearLayout.LayoutParams(dp(190), dp(27)));
++        }
++        page.addView(left, new LinearLayout.LayoutParams(dp(262), MATCH));
++
++        // Right: the apps.
++        rows = column();
++        rows.setPadding(0, dp(36), dp(8), dp(30));
++        listTitle = text("", 14, R.string.font_medium, 0xD9FFFFFF);
++        ScrollView scroll = new ScrollView(this);
++        scroll.setVerticalScrollBarEnabled(false);
++        scroll.setVerticalFadingEdgeEnabled(true);
++        scroll.setFadingEdgeLength(dp(36));
++        scroll.setClipToPadding(false);
++        scroll.addView(rows);
++        page.addView(scroll, new LinearLayout.LayoutParams(0, MATCH, 1));
++        setContentView(page);
++    }
++
++    /** Also after Uninstall or the app's Settings page, so the figures are current. */
++    @Override
++    protected void onResume() {
++        super.onResume();
++        int load = ++loads;
++        new Thread(() -> {
++            Usage usage = read();
++            runOnUiThread(() -> {
++                if (load == loads && !isDestroyed()) show(usage);
++            });
++        }, "storage").start();
++    }
++
++    private Usage read() {
++        PackageManager pm = getPackageManager();
++        StorageStatsManager stats = getSystemService(StorageStatsManager.class);
++        Usage usage = new Usage();
++        for (ApplicationInfo info : pm.getInstalledApplications(0)) {
++            Item item = new Item();
++            try {
++                StorageStats s = stats.queryStatsForPackage(StorageManager.UUID_DEFAULT, info.packageName,
++                        Process.myUserHandle());
++                item.app = s.getAppBytes();
++                item.data = s.getDataBytes();
++                item.cache = Math.min(item.data, s.getCacheBytes());
++                item.installed = pm.getPackageInfo(info.packageName, 0).firstInstallTime;
++            } catch (PackageManager.NameNotFoundException | IOException | SecurityException unavailable) {
++                continue;
++            }
++            usage.kinds[0] += item.app;
++            usage.kinds[1] += item.data - item.cache;
++            usage.kinds[2] += item.cache;
++            item.pkg = info.packageName;
++            // Never this launcher: without it the TV has no Home.
++            item.removable = (info.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !item.pkg.equals(getPackageName());
++            if (uninstall ? !item.removable : item.total() < MB) continue;
++            item.label = info.loadLabel(pm).toString();
++            item.icon = icon(info.loadIcon(pm));
++            item.disabled = !info.enabled;
++            usage.items.add(item);
++        }
++        Collections.sort(usage.items, (a, b) -> Long.compare(b.total(), a.total()));
++        StatFs fs = new StatFs(Environment.getDataDirectory().getPath());
++        usage.total = fs.getTotalBytes();
++        usage.free = fs.getAvailableBytes();
++        usage.kinds[3] = Math.max(0, usage.total - usage.free - usage.kinds[0] - usage.kinds[1] - usage.kinds[2]);
++        return usage;
++    }
++
++    /** Drawn once at the size it is shown, so a big icon does not stay in memory. */
++    private Bitmap icon(Drawable from) {
++        int size = dp(40);
++        Bitmap to = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
++        from.setBounds(0, 0, size, size);
++        from.draw(new Canvas(to));
++        return to;
++    }
++
++    private void show(Usage usage) {
++        List<Item> items = usage.items;
++        ring.set(usage.kinds, COLORS, usage.total);
++        freeText.setText(size(usage.free));
++        freeLabel.setText(getString(R.string.storage_free_of, size(usage.total)));
++        long listed = 0;
++        for (Item item : items) listed += item.total();
++        for (int i = 0; i < kindSizes.length; i++) kindSizes[i].setText(size(usage.kinds[i]));
++        rows.removeAllViews();
++        listTitle.setText(items.isEmpty() ? getString(uninstall ? R.string.storage_none : R.string.storage_no_access)
++                : getString(uninstall ? R.string.storage_list_uninstall : R.string.storage_list, items.size(), size(listed)));
++        listTitle.setPadding(dp(16), dp(10), 0, dp(4));
++        rows.addView(listTitle);
++        View focus = null;
++        for (int i = 0; i < items.size(); i++) {
++            View row = row(items.get(i), i, items.get(0).total());
++            rows.addView(row);
++            if (items.get(i).pkg.equals(lastPkg)) focus = row;
++        }
++        // The app just uninstalled is gone: stay where it was. The title is the first child.
++        if (focus == null && !items.isEmpty()) focus = rows.getChildAt(1 + Math.min(lastIndex, items.size() - 1));
++        if (focus != null) focus.requestFocus();
++    }
++
++    private View row(Item item, int index, long largest) {
++        LinearLayout row = new LinearLayout(this);
++        row.setGravity(Gravity.CENTER_VERTICAL);
++        row.setPadding(dp(14), dp(10), dp(18), dp(10));
++        row.setBackgroundResource(R.drawable.storage_row_bg);
++        row.setFocusable(true);
++        row.setClickable(true);
++        row.addView(image(item.icon), new LinearLayout.LayoutParams(dp(40), dp(40)));
++
++        LinearLayout names = column();
++        names.setDuplicateParentStateEnabled(true);
++        names.setPadding(dp(14), 0, dp(18), 0);
++        names.addView(rowText(item.label, 16, R.string.font_medium, R.color.row_text));
++        String detail = uninstall ? getString(R.string.storage_installed,
++                DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(item.installed)))
++                : getString(R.string.storage_parts, size(item.app), size(item.data - item.cache), size(item.cache));
++        if (item.disabled) detail = getString(R.string.storage_off) + "  \u00B7  " + detail;
++        TextView small = rowText(detail, 12, R.string.font_regular, R.color.row_text);
++        small.setAlpha(0.78f);
++        names.addView(small);
++        // Its size against the largest app in the list.
++        LinearLayout track = new LinearLayout(this);
++        GradientDrawable fill = new GradientDrawable();
++        fill.setColor(getColorStateList(R.color.row_text));
++        fill.setCornerRadius(dp(2));
++        View used = new View(this);
++        used.setBackground(fill);
++        used.setAlpha(0.6f);
++        used.setDuplicateParentStateEnabled(true);
++        track.setDuplicateParentStateEnabled(true);
++        float share = Math.max(0.01f, (float) item.total() / Math.max(1, largest));
++        track.addView(used, new LinearLayout.LayoutParams(0, dp(3), share));
++        track.addView(new View(this), new LinearLayout.LayoutParams(0, dp(3), 1 - share));
++        LinearLayout.LayoutParams trackSize = new LinearLayout.LayoutParams(MATCH, dp(3));
++        trackSize.topMargin = dp(6);
++        names.addView(track, trackSize);
++        row.addView(names, new LinearLayout.LayoutParams(0, WRAP, 1));
++        row.addView(rowText(size(item.total()), 17, R.string.font_medium, R.color.row_text));
++
++        row.setOnClickListener(v -> {
++            lastPkg = item.pkg;
++            lastIndex = index;
++            if (!uninstall) options(item);
++            else start(uninstallIntent(item));
++        });
++        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
++        lp.topMargin = dp(8);
++        row.setLayoutParams(lp);
++        return row;
++    }
++
++    /** What can be done with an app, in the same glass panel as the Inputs menu. */
++    private void options(Item item) {
++        Dialog dialog = new Dialog(this, android.R.style.Theme_Material_Dialog_NoActionBar);
++        LinearLayout panel = column();
++        panel.setBackgroundResource(R.drawable.glass_panel);
++        panel.setPadding(dp(8), dp(16), dp(8), dp(8));
++        LinearLayout header = new LinearLayout(this);
++        header.setGravity(Gravity.CENTER_VERTICAL);
++        header.setPadding(dp(12), 0, dp(12), dp(12));
++        header.addView(image(item.icon), new LinearLayout.LayoutParams(dp(40), dp(40)));
++        LinearLayout names = column();
++        names.setPadding(dp(14), 0, 0, 0);
++        names.addView(text(item.label, 18, R.string.font_medium, 0xFFFFFFFF));
++        names.addView(text(size(item.total()), 13, R.string.font_regular, 0x99FFFFFF));
++        header.addView(names);
++        panel.addView(header);
++        boolean blocked = item.pkg.equals(PLAY_SERVICES);
++        if (blocked) {
++            TextView why = text(getString(R.string.storage_blocked), 14, R.string.font_regular, 0xCCFFFFFF);
++            why.setPadding(dp(12), 0, dp(12), dp(12));
++            panel.addView(why);
++        }
++        Intent info = blocked ? null : SystemSettings.appInfo(this, item.pkg);
++        if (info != null) option(panel, dialog, R.drawable.ic_storage, R.string.storage_clear, info);
++        if (item.removable) option(panel, dialog, R.drawable.ic_delete, R.string.storage_uninstall, uninstallIntent(item));
++        option(panel, dialog, 0, blocked ? android.R.string.ok : android.R.string.cancel, null);
++        dialog.setContentView(panel, new ViewGroup.LayoutParams(dp(340), WRAP));
++        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(0));
++        dialog.getWindow().setLayout(dp(340), WRAP);
++        dialog.getWindow().setDimAmount(0.7f);
++        dialog.show();
++        panel.getChildAt(blocked ? 2 : 1).requestFocus();
++    }
++
++    private void option(LinearLayout panel, Dialog dialog, int icon, int title, Intent target) {
++        View row = getLayoutInflater().inflate(R.layout.item_input, panel, false);
++        ImageView image = row.findViewById(R.id.icon);
++        if (icon != 0) image.setImageResource(icon);
++        ((TextView) row.findViewById(R.id.title)).setText(title);
++        row.findViewById(R.id.dot).setVisibility(View.GONE);
++        row.findViewById(R.id.status).setVisibility(View.GONE);
++        row.setOnClickListener(v -> {
++            dialog.dismiss();
++            if (target != null) start(target);
++        });
++        panel.addView(row);
++    }
++
++    /** The system's own screen, which asks before removing the app. */
++    private static Intent uninstallIntent(Item item) {
++        return new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", item.pkg, null));
++    }
++
++    private void start(Intent target) {
++        try {
++            startActivity(target);
++        } catch (ActivityNotFoundException | SecurityException e) {
++            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
++        }
++    }
++
++    private int dp(int value) {
++        return Math.round(value * d);
++    }
++
++    private LinearLayout column() {
++        LinearLayout column = new LinearLayout(this);
++        column.setOrientation(LinearLayout.VERTICAL);
++        return column;
++    }
++
++    private ImageView image(Bitmap icon) {
++        ImageView image = new ImageView(this);
++        image.setImageBitmap(icon);
++        return image;
++    }
++
++    private TextView text(String value, int sp, int font, int color) {
++        TextView t = new TextView(this);
++        t.setText(value);
++        t.setTextSize(sp);
++        t.setTypeface(UiFont.get(this, font));
++        t.setTextColor(color);
++        return t;
++    }
++
++    /** One line that turns dark while its row has the white focus. */
++    private TextView rowText(String value, int sp, int font, int colors) {
++        TextView t = text(value, sp, font, 0);
++        t.setTextColor(getColorStateList(colors));
++        t.setDuplicateParentStateEnabled(true);
++        t.setSingleLine(true);
++        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
++        return t;
++    }
++
++    private static String size(long bytes) {
++        return bytes >= 1000 * MB ? String.format(Locale.US, "%.1f GB", bytes / (1024.0 * MB))
++                : Math.round(bytes / (double) MB) + " MB";
++    }
++}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/StorageRing.java b/launcher/app/src/main/java/com/gathin/tvhome/StorageRing.java
+new file mode 100644
+index 0000000..4980705
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/StorageRing.java
+@@ -0,0 +1,45 @@
++package com.gathin.tvhome;
++
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.RectF;
++import android.view.View;
++
++/** The Storage page's ring: one arc per kind of use, the free space left as the dim track. */
++final class StorageRing extends View {
++    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final RectF box = new RectF();
++    private long[] parts = new long[0];
++    private int[] colors = new int[0];
++    private long total = 1;
++
++    StorageRing(Context context) {
++        super(context);
++        paint.setStyle(Paint.Style.STROKE);
++    }
++
++    void set(long[] parts, int[] colors, long total) {
++        this.parts = parts;
++        this.colors = colors;
++        this.total = Math.max(1, total);
++        invalidate();
++    }
++
++    @Override
++    protected void onDraw(Canvas canvas) {
++        float stroke = getWidth() * 0.085f;
++        paint.setStrokeWidth(stroke);
++        box.set(stroke / 2, stroke / 2, getWidth() - stroke / 2, getHeight() - stroke / 2);
++        paint.setColor(0x1FFFFFFF);
++        canvas.drawArc(box, 0, 360, false, paint);
++        float from = -90;
++        for (int i = 0; i < parts.length; i++) {
++            float sweep = 360f * parts[i] / total;
++            paint.setColor(colors[i]);
++            // A hairline between neighbours keeps small parts readable.
++            if (sweep > 1.5f) canvas.drawArc(box, from + 0.75f, sweep - 1.5f, false, paint);
++            from += sweep;
++        }
++    }
++}
+diff --git a/launcher/app/src/main/res/color/row_text.xml b/launcher/app/src/main/res/color/row_text.xml
+new file mode 100644
+index 0000000..5519385
+--- /dev/null
++++ b/launcher/app/src/main/res/color/row_text.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_focused="true" android:color="#FF111111" />
++    <item android:color="#FFFFFFFF" />
++</selector>
+diff --git a/launcher/app/src/main/res/drawable/glass_card.xml b/launcher/app/src/main/res/drawable/glass_card.xml
+new file mode 100644
+index 0000000..fdcdf56
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/glass_card.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- The top bar pills' glass (pill_bg) at this size: white when focused. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_focused="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#F5FFFFFF" />
++            <corners android:radius="28dp" />
++        </shape>
++    </item>
++    <item android:state_selected="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#4DFFFFFF" />
++            <stroke android:width="1.5dp" android:color="#CCFFFFFF" />
++            <corners android:radius="28dp" />
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <gradient android:angle="270" android:startColor="#2EFFFFFF" android:endColor="#14FFFFFF" />
++            <stroke android:width="1dp" android:color="#2EFFFFFF" />
++            <corners android:radius="28dp" />
++        </shape>
++    </item>
++</selector>
+diff --git a/launcher/app/src/main/res/drawable/ic_delete.xml b/launcher/app/src/main/res/drawable/ic_delete.xml
+new file mode 100644
+index 0000000..f3a3663
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/ic_delete.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp" android:height="22dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF"
++        android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z" />
++</vector>
+diff --git a/launcher/app/src/main/res/drawable/ic_storage.xml b/launcher/app/src/main/res/drawable/ic_storage.xml
+new file mode 100644
+index 0000000..a5cd7fe
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/ic_storage.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp" android:height="22dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++        android:pathData="M3,4h18v7H3zM6,6.5v2h2v-2zM3,13h18v7H3zM6,15.5v2h2v-2z" />
++</vector>
+diff --git a/launcher/app/src/main/res/drawable/ic_timer.xml b/launcher/app/src/main/res/drawable/ic_timer.xml
+new file mode 100644
+index 0000000..54701ba
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/ic_timer.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp" android:height="22dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF"
++        android:pathData="M9.5,2c-1.82,0 -3.53,0.5 -5,1.35 2.99,1.73 5,4.95 5,8.65s-2.01,6.92 -5,8.65C5.97,21.5 7.68,22 9.5,22 15.02,22 19.5,17.52 19.5,12S15.02,2 9.5,2z" />
++</vector>
+diff --git a/launcher/app/src/main/res/drawable/settings_choice_bg.xml b/launcher/app/src/main/res/drawable/settings_choice_bg.xml
+index 3539d96..86a3915 100644
+--- a/launcher/app/src/main/res/drawable/settings_choice_bg.xml
++++ b/launcher/app/src/main/res/drawable/settings_choice_bg.xml
+@@ -1,23 +1,24 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- The top bar pills' glass (pill_bg) at this size: white when focused. -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:state_focused="true">
+         <shape android:shape="rectangle">
+-            <solid android:color="#5574A987" />
+-            <corners android:radius="14dp" />
+-            <stroke android:width="2dp" android:color="#FFB9E7C7" />
++            <solid android:color="#F5FFFFFF" />
++            <corners android:radius="18dp" />
+         </shape>
+     </item>
+     <item android:state_selected="true">
+         <shape android:shape="rectangle">
+-            <solid android:color="#334DAE6D" />
+-            <corners android:radius="14dp" />
+-            <stroke android:width="1dp" android:color="#FF4DAE6D" />
++            <solid android:color="#4DFFFFFF" />
++            <stroke android:width="1.5dp" android:color="#CCFFFFFF" />
++            <corners android:radius="18dp" />
+         </shape>
+     </item>
+     <item>
+         <shape android:shape="rectangle">
+-            <solid android:color="#FF242B34" />
+-            <corners android:radius="14dp" />
++            <gradient android:angle="270" android:startColor="#2EFFFFFF" android:endColor="#14FFFFFF" />
++            <stroke android:width="1dp" android:color="#2EFFFFFF" />
++            <corners android:radius="18dp" />
+         </shape>
+     </item>
+ </selector>
+diff --git a/launcher/app/src/main/res/drawable/storage_row_bg.xml b/launcher/app/src/main/res/drawable/storage_row_bg.xml
+new file mode 100644
+index 0000000..86a3915
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/storage_row_bg.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- The top bar pills' glass (pill_bg) at this size: white when focused. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_focused="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#F5FFFFFF" />
++            <corners android:radius="18dp" />
++        </shape>
++    </item>
++    <item android:state_selected="true">
++        <shape android:shape="rectangle">
++            <solid android:color="#4DFFFFFF" />
++            <stroke android:width="1.5dp" android:color="#CCFFFFFF" />
++            <corners android:radius="18dp" />
++        </shape>
++    </item>
++    <item>
++        <shape android:shape="rectangle">
++            <gradient android:angle="270" android:startColor="#2EFFFFFF" android:endColor="#14FFFFFF" />
++            <stroke android:width="1dp" android:color="#2EFFFFFF" />
++            <corners android:radius="18dp" />
++        </shape>
++    </item>
++</selector>
+diff --git a/launcher/app/src/main/res/layout-iw/activity_main.xml b/launcher/app/src/main/res/layout-iw/activity_main.xml
+index bfd521b..2e86243 100644
+--- a/launcher/app/src/main/res/layout-iw/activity_main.xml
++++ b/launcher/app/src/main/res/layout-iw/activity_main.xml
+@@ -414,6 +414,16 @@
+                     android:text="@string/inputs"
+                     android:drawableStart="@drawable/ic_input"
+                     android:nextFocusDown="@+id/grid" />
++
++                <!-- RAM in use, next to Inputs; opens the memory menu. -->
++                <TextView
++                    android:id="@+id/ramUsage"
++                    style="@style/TopButton"
++                    android:paddingStart="14dp"
++                    android:paddingEnd="14dp"
++                    android:fontFeatureSettings="tnum"
++                    android:text="@string/ram"
++                    android:nextFocusDown="@+id/grid" />
+             </LinearLayout>
+         </RelativeLayout>
+ 
+diff --git a/launcher/app/src/main/res/layout/activity_launcher_settings.xml b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
+index 601a7de..1b26d21 100644
+--- a/launcher/app/src/main/res/layout/activity_launcher_settings.xml
++++ b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
+@@ -2,7 +2,6 @@
+ <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="#FF101419"
+     android:fillViewport="true">
+ 
+     <LinearLayout
+@@ -19,6 +18,7 @@
+             android:layout_height="wrap_content"
+             android:text="@string/launcher_settings"
+             android:textColor="#FFFFFFFF"
++            android:fontFamily="@string/font_light"
+             android:textSize="34sp" />
+ 
+         <TextView
+@@ -34,7 +34,8 @@
+             android:layout_marginTop="28dp"
+             android:text="@string/columns_label"
+             android:textColor="#FFFFFFFF"
+-            android:textSize="20sp" />
++            android:fontFamily="@string/font_regular"
++            android:textSize="17sp" />
+ 
+         <LinearLayout
+             android:layout_width="match_parent"
+@@ -54,7 +55,8 @@
+             android:layout_marginTop="18dp"
+             android:text="@string/rows_below_dock_label"
+             android:textColor="#FFFFFFFF"
+-            android:textSize="20sp" />
++            android:fontFamily="@string/font_regular"
++            android:textSize="17sp" />
+ 
+         <LinearLayout
+             android:layout_width="match_parent"
+@@ -74,7 +76,8 @@
+             android:layout_marginTop="18dp"
+             android:text="@string/dock_opacity_label"
+             android:textColor="#FFFFFFFF"
+-            android:textSize="20sp" />
++            android:fontFamily="@string/font_regular"
++            android:textSize="17sp" />
+ 
+         <LinearLayout
+             android:layout_width="match_parent"
+@@ -94,7 +97,8 @@
+             android:layout_marginTop="18dp"
+             android:text="@string/dream_name"
+             android:textColor="#FFFFFFFF"
+-            android:textSize="20sp" />
++            android:fontFamily="@string/font_regular"
++            android:textSize="17sp" />
+ 
+         <LinearLayout
+             android:layout_width="match_parent"
+diff --git a/launcher/app/src/main/res/layout/activity_main.xml b/launcher/app/src/main/res/layout/activity_main.xml
+index e47bf4b..7f585cd 100644
+--- a/launcher/app/src/main/res/layout/activity_main.xml
++++ b/launcher/app/src/main/res/layout/activity_main.xml
+@@ -352,6 +352,16 @@
+                 android:clipToPadding="false"
+                 android:orientation="horizontal">
+ 
++                <!-- RAM in use, next to Inputs; opens the memory menu. -->
++                <TextView
++                    android:id="@+id/ramUsage"
++                    style="@style/TopButton"
++                    android:paddingStart="14dp"
++                    android:paddingEnd="14dp"
++                    android:fontFeatureSettings="tnum"
++                    android:text="@string/ram"
++                    android:nextFocusDown="@+id/grid" />
++
+                 <TextView
+                     android:id="@+id/btnInputs"
+                     style="@style/TopButton"
+diff --git a/launcher/app/src/main/res/values/config.xml b/launcher/app/src/main/res/values/config.xml
+index 1ee0961..eaa5e6b 100644
+--- a/launcher/app/src/main/res/values/config.xml
++++ b/launcher/app/src/main/res/values/config.xml
+@@ -18,10 +18,10 @@
+ 
+     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
+     <string-array name="dock_apps">
+-        <item>com.netflix.ninja</item>
+-        <item>com.amazon.amazonvideo.livingroom</item>
+         <item>com.google.android.youtube.tv</item>
+         <item>in.startv.hotstar</item>
++        <item>com.netflix.ninja</item>
++        <item>com.amazon.amazonvideo.livingroom</item>
+     </string-array>
+     <!-- With fewer dock_apps than columns (or a dock app that is not installed), the free dock slots take
+          the first grid apps, so the dock never shows a gap. false leaves them empty (#162); a theme can
+@@ -30,12 +30,12 @@
+ 
+     <!-- Apps never shown as tiles (e.g. the Live TV app, which the Inputs menu already covers). -->
+     <string-array name="hidden_apps">
+-        <item>com.mediatek.wwtv.tvcenter</item>
++        <item>com.android.tv</item>
+         <item>com.mitv.gallery</item>
+     </string-array>
+ 
+     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
+-    <string name="live_tv_package" translatable="false">com.mediatek.wwtv.tvcenter</string>
++    <string name="live_tv_package" translatable="false">com.android.tv</string>
+ 
+     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
+          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
+diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
+index a6d426a..f5ae24f 100644
+--- a/launcher/app/src/main/res/values/strings.xml
++++ b/launcher/app/src/main/res/values/strings.xml
+@@ -2,6 +2,30 @@
+ <resources>
+     <string name="app_name">Home</string>
+     <string name="inputs">Inputs</string>
++    <string name="storage_title" translatable="false">Storage</string>
++    <string name="storage_loading" translatable="false">Checking\u2026</string>
++    <string name="storage_no_access" translatable="false">App sizes need permission (see README)</string>
++    <string name="storage_free_of" translatable="false">free of %1$s</string>
++    <string name="storage_kind_apps" translatable="false">Apps</string>
++    <string name="storage_kind_data" translatable="false">App data</string>
++    <string name="storage_kind_cache" translatable="false">Cache</string>
++    <string name="storage_kind_other" translatable="false">System and files</string>
++    <string name="storage_list" translatable="false">%1$d apps  \u00B7  %2$s</string>
++    <string name="storage_list_uninstall" translatable="false">%1$d apps you can remove  \u00B7  %2$s</string>
++    <string name="storage_none" translatable="false">No apps to remove</string>
++    <string name="storage_installed" translatable="false">Installed %1$s</string>
++    <string name="storage_off" translatable="false">Turned off</string>
++    <string name="storage_parts" translatable="false">App %1$s  \u00B7  Data %2$s  \u00B7  Cache %3$s</string>
++    <string name="storage_clear" translatable="false">Clear cache or data</string>
++    <string name="quick_sleep_timer" translatable="false">Sleep timer</string>
++    <string name="storage_blocked" translatable="false">The TV needs this app. Clearing its data can leave the screen blank.</string>
++    <string name="storage_uninstall_apps" translatable="false">Uninstall apps</string>
++    <string name="storage_uninstall" translatable="false">Uninstall</string>
++    <string name="ram" translatable="false">RAM</string>
++    <string name="ram_used" translatable="false">%1$d of %2$d MB used</string>
++    <string name="ram_hint" translatable="false">Select an app to stop it</string>
++    <string name="ram_system" translatable="false">Android system</string>
++    <string name="ram_no_access" translatable="false">Per-app usage needs permission (see README)</string>
+     <string name="wifi">Wi-Fi</string>
+     <string name="settings">Settings</string>
+     <string name="choose_input">Inputs</string>
+diff --git a/launcher/app/src/main/res/values/styles.xml b/launcher/app/src/main/res/values/styles.xml
+index 2508912..98b83ec 100644
+--- a/launcher/app/src/main/res/values/styles.xml
++++ b/launcher/app/src/main/res/values/styles.xml
+@@ -42,7 +42,8 @@
+         <item name="android:paddingStart">18dp</item>
+         <item name="android:paddingEnd">18dp</item>
+         <item name="android:background">@drawable/settings_choice_bg</item>
+-        <item name="android:textColor">#FFFFFFFF</item>
++        <item name="android:textColor">@drawable/pill_text</item>
++        <item name="android:fontFamily">@string/font_medium</item>
+         <item name="android:textSize">18sp</item>
+         <item name="android:focusable">true</item>
+         <item name="android:clickable">true</item>
+diff --git a/launcher/build-and-install.sh b/launcher/build-and-install.sh
+index cf8ea50..4b48bec 100755
+--- a/launcher/build-and-install.sh
++++ b/launcher/build-and-install.sh
+@@ -226,6 +226,7 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
+ fi
+ printf '%s\n' \
+   "pm grant $APP_ID android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
++  "pm grant $APP_ID android.permission.DUMP; pm grant $APP_ID android.permission.PACKAGE_USAGE_STATS; appops set $APP_ID GET_USAGE_STATS allow; echo ram-menu-granted" \
+   "cmd package compile -m speed -f $APP_ID" \
+   "$DISABLE_STOCK" \
+   | "$PY" -I ../tools/tv.py --batch

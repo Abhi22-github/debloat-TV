@@ -1,0 +1,2 @@
+# Only used for first-time setup. disable.sh refuses it if it owns your saved Wi-Fi network.
+com.google.android.tungsten.setupwraith

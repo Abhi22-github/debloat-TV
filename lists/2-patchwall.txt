@@ -1,0 +1,6 @@
+# PatchWall and home screen recommendations
+com.mitv.tvhome.atv
+com.xm.webcontent
+com.google.android.tvrecommendations
+android.autoinstalls.config.xioami.dangal
+com.xiaomi.mitv.tvmanager

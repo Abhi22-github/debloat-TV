@@ -1,0 +1,6 @@
+# Xiaomi and Google telemetry, feedback, manuals
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.google.android.feedback
+com.xiaomi.mitv.handbook
+com.xiaomo.tv.milegal
