@@ -1,4 +1,4 @@
-# Mi TV cleanup
+# Debloat TV
 
 A faster, cleaner home screen for a Xiaomi Mi TV, with fewer preinstalled apps, a RAM and storage view, a sleep timer
 and 32 wallpapers. No root, and the setup scripts uninstall nothing.
